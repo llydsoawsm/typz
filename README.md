@@ -23,43 +23,49 @@
 
 ### 1. Create a New Project
 
-Scaffold a complete Typz application in seconds without cloning the repository:
+Scaffold a clean, minimal Laravel-style Typz application in seconds without cloning the repository:
 
 ```bash
+# Create in a new folder
 npm create typz my-app
-# or
+
+# Or scaffold directly into the current folder
+npm create typz .
+# (omitting the name also scaffolds into the current folder)
+npm create typz
+
+# Or via the CLI
 npx typz new my-app
+npx typz new .
 ```
 
-Navigate into your project and start the development server:
+Install dependencies and start the development server:
 
 ```bash
-cd my-app
+cd my-app   # skip if you scaffolded into the current folder
 npm install
 npm run dev
 ```
 
 ### 2. Project Structure
 
-```
-typz-project/
+```text
+my-app/
 ├── app/
-│   ├── Http/
-│   │   ├── Controllers/       # Resource & action controllers
-│   │   │   ├── AuthController.ts
-│   │   │   └── TaskController.ts
-│   │   ├── Requests/          # Laravel-style FormRequests
-│   │   │   ├── LoginRequest.ts
-│   │   │   └── StoreTaskRequest.ts
-│   │   └── Middleware/        # Custom middlewares
+│   └── Http/
+│       ├── Controllers/       # Resource & action controllers (Controller.ts)
+│       ├── Middleware/        # Custom middlewares
+│       └── Requests/          # Laravel-style FormRequests
+├── bootstrap/
+│   └── app.ts                 # TypzApp bootstrap & server entry point
 ├── database/
-│   ├── schema.ts              # Drizzle ORM schema definitions
-│   └── db.ts                  # Drizzle database connection
+│   ├── index.ts               # Drizzle / SQLite database connection
+│   └── models/                # Drizzle schema models
 ├── routes/
 │   └── api.ts                 # Explicit route declarations
-├── src/
-│   └── server.ts              # TypzApp bootstrap & server start
-└── typz.config.ts             # Application configuration
+├── .env
+├── package.json
+└── tsconfig.json
 ```
 
 ---
@@ -195,7 +201,7 @@ typz dev
 
 ```typescript
 import { describe, it, expect } from 'vitest';
-import { app } from '../src/server.js';
+import { app } from '../bootstrap/app.js';
 
 describe('API Tests', () => {
   it('GET /health returns 200', async () => {

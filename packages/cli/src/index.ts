@@ -16,9 +16,15 @@ const cli = cac('typz');
 
 // Command: new
 cli
-  .command('new <name>', 'Create a brand new Typz application')
-  .action((name: string) => {
-    generateProject(name);
+  .command('new [name]', 'Create a brand new Typz application (defaults to current folder)')
+  .option('-f, --force', 'Scaffold even if the target directory is not empty')
+  .action((name: string | undefined, options: { force?: boolean }) => {
+    try {
+      generateProject(name, { force: !!options.force });
+    } catch (err: any) {
+      console.error(pc.red(`\n❌ ${err?.message || err}\n`));
+      process.exit(1);
+    }
   });
 
 function ensureDir(dirPath: string) {
@@ -163,11 +169,18 @@ cli
 // Command: dev
 cli
   .command('dev [entry]', 'Start development server with live reload')
-  .action((entry = 'src/server.ts') => {
-    console.log(pc.cyan(`⚡ [typz] Starting dev server for ${entry}...`));
+  .action((entry?: string) => {
+    const resolvedEntry =
+      entry ||
+      ['bootstrap/app.ts', 'server.ts', 'src/server.ts'].find((f) =>
+        fs.existsSync(path.join(process.cwd(), f))
+      ) ||
+      'bootstrap/app.ts';
+
+    console.log(pc.cyan(`⚡ [typz] Starting dev server for ${resolvedEntry}...`));
 
     const isBun = typeof (globalThis as any).Bun !== 'undefined';
-    const cmd = isBun ? `bun --watch ${entry}` : `npx tsx watch ${entry}`;
+    const cmd = isBun ? `bun --watch ${resolvedEntry}` : `npx tsx watch ${resolvedEntry}`;
 
     const child = spawn(cmd, { stdio: 'inherit', shell: true });
     child.on('exit', (code) => {
@@ -176,5 +189,5 @@ cli
   });
 
 cli.help();
-cli.version('0.1.0');
+cli.version('0.1.1');
 cli.parse();
